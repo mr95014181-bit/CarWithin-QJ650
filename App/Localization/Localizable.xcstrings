@@ -48909,6 +48909,74 @@
           }
         }
       }
+    },
+    "标准 800×400": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard 800×400"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准 800×400"
+          }
+        }
+      }
+    },
+    "均衡 1024×512": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced 1024×512"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均衡 1024×512"
+          }
+        }
+      }
+    },
+    "高清 1600×800": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HD 1600×800"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高清 1600×800"
+          }
+        }
+      }
+    },
+    "默认标准 800×400、25 FPS、自动码率、Baseline、兼容转码，与原固定参数一致。均衡/高清画布提高源分辨率，文字更清晰但更吃编码与 Wi-Fi；帧率越高越流畅，卡顿时降回 25/30 FPS。直传兼容性待实测，黑屏时改回兼容转码；25 FPS 或启用 BMS 卡片时自动使用转码。自动查找仪表 IP 默认关闭，开启后连接时在当前网段自动匹配，失败请关闭并手动填写。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defaults match the original fixed settings: standard 800x400, 25 FPS, automatic bitrate, Baseline, compatible transcoding. Balanced/HD canvas raises the source resolution for sharper text at higher encoding and Wi-Fi cost; higher frame rates are smoother, drop back to 25/30 FPS if it stutters. Direct relay is experimental; switch back to transcoding if the screen is black. 25 FPS or the BMS card forces transcoding. Automatic dashboard IP lookup is off by default; when on, it matches on the current subnet at connect time. Turn it off and enter the IP manually if it fails."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认标准 800×400、25 FPS、自动码率、Baseline、兼容转码，与原固定参数一致。均衡/高清画布提高源分辨率，文字更清晰但更吃编码与 Wi-Fi；帧率越高越流畅，卡顿时降回 25/30 FPS。直传兼容性待实测，黑屏时改回兼容转码；25 FPS 或启用 BMS 卡片时自动使用转码。自动查找仪表 IP 默认关闭，开启后连接时在当前网段自动匹配，失败请关闭并手动填写。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -162,6 +162,14 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let zeehoAE4iFrameRateControl = ChoiceMenu(items: ZeehoFrameRate.allCases.map(\.title))
     private let zeehoAE4iBitrateControl = ChoiceMenu(items: ZeehoBitrate.allCases.map(\.title))
     private let zeehoAE4iEncodeProfileControl = ChoiceMenu(items: ZeehoEncodeProfile.allCases.map(\.title))
+    /// 钱江赛 450 / 骁 650 单独可调：帧率、码率、H.264 档位、源画布、发送方式、自动查找 IP。
+    /// 与极核各档使用独立的 UserDefaults key，互不影响。
+    private let qjFrameRateControl = ChoiceMenu(items: ZeehoFrameRate.allCases.map(\.title))
+    private let qjBitrateControl = ChoiceMenu(items: ZeehoBitrate.allCases.map(\.title))
+    private let qjEncodeProfileControl = ChoiceMenu(items: ZeehoEncodeProfile.allCases.map(\.title))
+    private let qjCanvasControl = ChoiceMenu(items: QjCanvas.allCases.map(\.title))
+    private let qjVideoModeControl = ChoiceMenu(items: ZeehoVideoMode.allCases.map(\.title))
+    private let qjAutomaticSwitch = UISwitch()
     private let audioRoutePicker: AVRoutePickerView = {
         let picker = AVRoutePickerView()
         picker.prioritizesVideoDevices = false
@@ -173,15 +181,38 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         ZeehoCanvas(rawValue: zeehoSEPlusCanvasControl.selectedSegmentIndex) ?? .wide
     }
     private var selectedZeehoVideoMode: ZeehoVideoMode {
+        if outputMode == .qjSaisai450 {
+            let mode = ZeehoVideoMode(rawValue: qjVideoModeControl.selectedSegmentIndex) ?? .transcode
+            return mode.effective(for: selectedQjFrameRate)
+        }
         guard outputMode == .zeehoSEPlus else { return .transcode }
         let mode = ZeehoVideoMode(rawValue: zeehoSEPlusVideoModeControl.selectedSegmentIndex) ?? .transcode
         return mode.effective(for: selectedZeehoFrameRate)
+    }
+    private var selectedQjFrameRate: ZeehoFrameRate {
+        let rates = ZeehoFrameRate.allCases
+        let index = max(0, min(qjFrameRateControl.selectedSegmentIndex, rates.count - 1))
+        return rates[index]
+    }
+    private var selectedQjBitrate: ZeehoBitrate {
+        let options = ZeehoBitrate.allCases
+        let index = max(0, min(qjBitrateControl.selectedSegmentIndex, options.count - 1))
+        return options[index]
+    }
+    private var selectedQjEncodeProfile: ZeehoEncodeProfile {
+        let options = ZeehoEncodeProfile.allCases
+        let index = max(0, min(qjEncodeProfileControl.selectedSegmentIndex, options.count - 1))
+        return options[index]
+    }
+    private var selectedQjCanvas: QjCanvas {
+        QjCanvas(rawValue: qjCanvasControl.selectedSegmentIndex) ?? .standard
     }
     private var audioRouteDescription: String {
         AVAudioSession.sharedInstance().currentRoute.outputs.map { "\($0.portName)（\($0.portType.rawValue)）" }.joined(separator: "、")
     }
     private var selectedZeehoFrameRate: ZeehoFrameRate {
         if outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3 { return selectedZeehoAE4iFrameRate }
+        if outputMode == .qjSaisai450 { return selectedQjFrameRate }
         guard outputMode == .zeehoSEPlus else { return .fps25 }
         let rates = ZeehoFrameRate.allCases
         let index = max(0, min(zeehoSEPlusFrameRateControl.selectedSegmentIndex, rates.count - 1))
@@ -203,6 +234,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         return options[index]
     }
     private var usesAutomaticZeehoAddress: Bool {
+        if outputMode == .qjSaisai450 { return qjAutomaticSwitch.isOn }
         if outputMode == .zeehoSEPlus { return zeehoSEPlusAutomaticSwitch.isOn }
         if outputMode == .zeehoAE5i { return true }
         return (outputMode == .zeeho || outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3) && zeeho62AutomaticSwitch.isOn
@@ -1547,7 +1579,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     /// Size, frame rate and codec for the next session from the settings, the known head-unit
     /// screen and any lighter level chosen by CWL("自动重启").
     private func zeehoSourceSize(for profile: TailingDisplayProfile) -> InstrumentFrameSize {
-        if outputMode == .qjSaisai450 { return .init(width: 800, height: 400) }
+        if outputMode == .qjSaisai450 { return selectedQjCanvas.size }
         return profile == .zeehoSEPlus ? selectedZeehoCanvas.size : profile.preferredSize
     }
 
@@ -2033,8 +2065,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             config.zeehoQianjiang = outputMode == .qjSaisai450
             config.zeehoFrameRate = selectedZeehoFrameRate
             config.zeehoVideoMode = selectedZeehoVideoMode
-            config.zeehoBitrate = (outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3) ? selectedZeehoAE4iBitrate : .auto
-            config.zeehoEncodeProfile = (outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3) ? selectedZeehoAE4iEncodeProfile : .baseline
+            config.zeehoBitrate = outputMode == .qjSaisai450 ? selectedQjBitrate
+                : (outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3) ? selectedZeehoAE4iBitrate : .auto
+            config.zeehoEncodeProfile = outputMode == .qjSaisai450 ? selectedQjEncodeProfile
+                : (outputMode == .zeehoAE4i || outputMode == .zeehoAE6 || outputMode == .zeehoAE3) ? selectedZeehoAE4iEncodeProfile : .baseline
             config.zeehoAutomaticAddress = usesAutomaticZeehoAddress
             config.zeehoAddress = outputMode == .zeehoAE5i ? "" : (activeZeehoAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -3171,6 +3205,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         zeehoAE4iFrameRateControl.isEnabled = value
         zeehoAE4iBitrateControl.isEnabled = value
         zeehoAE4iEncodeProfileControl.isEnabled = value
+        qjFrameRateControl.isEnabled = value
+        qjBitrateControl.isEnabled = value
+        qjEncodeProfileControl.isEnabled = value
+        qjCanvasControl.isEnabled = value
+        qjVideoModeControl.isEnabled = value
+        qjAutomaticSwitch.isEnabled = value
         cfmotoAddressField.isEnabled = value
         eylinkAddressField.isEnabled = value
         ninebotAddressField.isEnabled = value
@@ -3605,6 +3645,23 @@ extension ReceiverViewController {
         zeehoAE4iEncodeProfileControl.selectedSegmentIndex = ZeehoEncodeProfile.allCases.firstIndex(of: savedAE4iProfile) ?? 0
         zeehoAE4iEncodeProfileControl.addTarget(self, action: #selector(zeehoAE4iSettingsChanged), for: .valueChanged)
         zeehoSEPlusVideoModeControl.addTarget(self, action: #selector(zeehoVideoSettingsChanged), for: .valueChanged)
+        // 钱江赛 450 / 骁 650 独立设置；默认值与原固定参数一致（25 FPS、自动码率、
+        // Baseline、标准 800×400 画布、兼容转码、手动填写 IP）。
+        let savedQjFrameRate = ZeehoFrameRate(rawValue: defaults.integer(forKey: "qjSaisai450FrameRate")) ?? .fps25
+        qjFrameRateControl.selectedSegmentIndex = ZeehoFrameRate.allCases.firstIndex(of: savedQjFrameRate) ?? 0
+        qjFrameRateControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
+        let savedQjBitrate = ZeehoBitrate(rawValue: defaults.integer(forKey: "qjSaisai450Bitrate")) ?? .auto
+        qjBitrateControl.selectedSegmentIndex = ZeehoBitrate.allCases.firstIndex(of: savedQjBitrate) ?? 0
+        qjBitrateControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
+        let savedQjProfile = ZeehoEncodeProfile(rawValue: defaults.integer(forKey: "qjSaisai450EncodeProfile")) ?? .baseline
+        qjEncodeProfileControl.selectedSegmentIndex = ZeehoEncodeProfile.allCases.firstIndex(of: savedQjProfile) ?? 0
+        qjEncodeProfileControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
+        qjCanvasControl.selectedSegmentIndex = (QjCanvas(rawValue: defaults.integer(forKey: "qjSaisai450Canvas")) ?? .standard).rawValue
+        qjCanvasControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
+        qjVideoModeControl.selectedSegmentIndex = (ZeehoVideoMode(rawValue: defaults.integer(forKey: "qjSaisai450VideoMode")) ?? .transcode).rawValue
+        qjVideoModeControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
+        qjAutomaticSwitch.isOn = defaults.object(forKey: "qjSaisai450AutomaticAddress") as? Bool ?? false
+        qjAutomaticSwitch.addTarget(self, action: #selector(zeehoAutomaticAddressChanged), for: .valueChanged)
         for field in [eryaVideoPortField, eryaControlPortField] {
             field.keyboardType = .numberPad
             field.addTarget(self, action: #selector(saveMotorcycleAddress), for: .editingDidEnd)
@@ -3728,9 +3785,22 @@ extension ReceiverViewController {
         refreshVideoOutputSummary()
         reloadVisibleSettings()
     }
+    @objc private func qjSettingsChanged() {
+        guard !running else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(selectedQjFrameRate.rawValue, forKey: "qjSaisai450FrameRate")
+        defaults.set(selectedQjBitrate.rawValue, forKey: "qjSaisai450Bitrate")
+        defaults.set(selectedQjEncodeProfile.rawValue, forKey: "qjSaisai450EncodeProfile")
+        defaults.set(selectedQjCanvas.rawValue, forKey: "qjSaisai450Canvas")
+        defaults.set(qjVideoModeControl.selectedSegmentIndex, forKey: "qjSaisai450VideoMode")
+        updateVideoAspect()
+        refreshVideoOutputSummary()
+        reloadVisibleSettings()
+    }
     @objc private func zeehoAutomaticAddressChanged() {
         UserDefaults.standard.set(zeehoSEPlusAutomaticSwitch.isOn, forKey: "zeehoSEPlusAutomaticAddress")
         UserDefaults.standard.set(zeeho62AutomaticSwitch.isOn, forKey: "zeeho62AutomaticAddress")
+        UserDefaults.standard.set(qjAutomaticSwitch.isOn, forKey: "qjSaisai450AutomaticAddress")
         refreshVideoOutputSummary()
         reloadVisibleSettings()
     }
@@ -5317,6 +5387,7 @@ extension ReceiverViewController {
                 rows.append(.info(CWL("画面规格"), "1024×600 · H.264"))
             } else if outputMode == .qjSaisai450 {
                 rows.append(.info(CWL("仪表画面"), "800×400 · H.264"))
+                rows.append(.control("自动查找仪表 IP", icon: ("network", .systemBlue), qjAutomaticSwitch))
             } else {
                 rows.append(.control("自动查找仪表 IP", icon: ("network", .systemBlue), outputMode == .zeehoSEPlus ? zeehoSEPlusAutomaticSwitch : zeeho62AutomaticSwitch))
             }
@@ -5333,6 +5404,15 @@ extension ReceiverViewController {
                 rows.append(.control("视频发送方式", icon: ("film", .systemIndigo), zeehoSEPlusVideoModeControl))
                 rows.append(.info("当前发送方式", selectedZeehoVideoMode.title))
                 rows.append(.info(CWL("使用说明"), "全宽适合本机 1600×770 仪表。直传兼容性待实测，黑屏时改回兼容转码。25 FPS 或启用 BMS 卡片时自动使用转码。锁屏时暂停手机预览，后台保持需开启。"))
+            }
+            if outputMode == .qjSaisai450 {
+                rows.append(.control(CWL("仪表目标帧率"), icon: ("gauge.with.dots.needle.67percent", .systemGreen), qjFrameRateControl))
+                rows.append(.control(CWL("编码码率"), icon: ("speedometer", .systemOrange), qjBitrateControl))
+                rows.append(.control(CWL("编码档位"), icon: ("film", .systemIndigo), qjEncodeProfileControl))
+                rows.append(.control("CarPlay 画面", icon: ("aspectratio", .systemGreen), qjCanvasControl))
+                rows.append(.control("视频发送方式", icon: ("film", .systemIndigo), qjVideoModeControl))
+                rows.append(.info(CWL("当前参数"), "\(selectedQjCanvas.title) · \(selectedQjFrameRate.rawValue) FPS · \(selectedQjBitrate.title) · \(selectedQjEncodeProfile.title) · \(selectedZeehoVideoMode.title)"))
+                rows.append(.info(CWL("使用说明"), "默认标准 800×400、25 FPS、自动码率、Baseline、兼容转码，与原固定参数一致。均衡/高清画布提高源分辨率，文字更清晰但更吃编码与 Wi-Fi；帧率越高越流畅，卡顿时降回 25/30 FPS。直传兼容性待实测，黑屏时改回兼容转码；25 FPS 或启用 BMS 卡片时自动使用转码。自动查找仪表 IP 默认关闭，开启后连接时在当前网段自动匹配，失败请关闭并手动填写。"))
             }
             if outputMode != .qjSaisai450 {
                 if outputMode != .zeehoAE5i && !running && !waitingForNetwork {
