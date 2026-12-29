@@ -40,7 +40,6 @@ jobs:
         run: |
           xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
             -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO \
-            PRODUCT_BUNDLE_IDENTIFIER="${{ inputs.bundle_id }}" \
             -derivedDataPath build/ci
 
       - name: Package IPA
