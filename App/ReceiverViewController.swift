@@ -3646,7 +3646,7 @@ extension ReceiverViewController {
         zeehoAE4iEncodeProfileControl.addTarget(self, action: #selector(zeehoAE4iSettingsChanged), for: .valueChanged)
         zeehoSEPlusVideoModeControl.addTarget(self, action: #selector(zeehoVideoSettingsChanged), for: .valueChanged)
         // 钱江赛 450 / 骁 650 独立设置；默认值与原固定参数一致（25 FPS、自动码率、
-        // Baseline、标准 800×480 画布、兼容转码、手动填写 IP）。
+        // Baseline、标准 800×384 画布、兼容转码、手动填写 IP）。
         let savedQjFrameRate = ZeehoFrameRate(rawValue: defaults.integer(forKey: "qjSaisai450FrameRate")) ?? .fps25
         qjFrameRateControl.selectedSegmentIndex = ZeehoFrameRate.allCases.firstIndex(of: savedQjFrameRate) ?? 0
         qjFrameRateControl.addTarget(self, action: #selector(qjSettingsChanged), for: .valueChanged)
@@ -5412,7 +5412,7 @@ extension ReceiverViewController {
                 rows.append(.control("CarPlay 画面", icon: ("aspectratio", .systemGreen), qjCanvasControl))
                 rows.append(.control("视频发送方式", icon: ("film", .systemIndigo), qjVideoModeControl))
                 rows.append(.info(CWL("当前参数"), "\(selectedQjCanvas.title) · \(selectedQjFrameRate.rawValue) FPS · \(selectedQjBitrate.title) · \(selectedQjEncodeProfile.title) · \(selectedZeehoVideoMode.title)"))
-                rows.append(.info(CWL("使用说明"), "默认标准 800×480、25 FPS、自动码率、Baseline、兼容转码，与原固定参数一致。均衡/高清画布提高源分辨率，文字更清晰但更吃编码与 Wi-Fi；帧率越高越流畅，卡顿时降回 25/30 FPS。直传兼容性待实测，黑屏时改回兼容转码；25 FPS 或启用 BMS 卡片时自动使用转码。自动查找仪表 IP 默认关闭，开启后连接时在当前网段自动匹配，失败请关闭并手动填写。"))
+                rows.append(.info(CWL("使用说明"), "默认标准 800×384、25 FPS、自动码率、Baseline、兼容转码，与原固定参数一致。均衡/高清画布提高源分辨率，文字更清晰但更吃编码与 Wi-Fi；帧率越高越流畅，卡顿时降回 25/30 FPS。直传兼容性待实测，黑屏时改回兼容转码；25 FPS 或启用 BMS 卡片时自动使用转码。自动查找仪表 IP 默认关闭，开启后连接时在当前网段自动匹配，失败请关闭并手动填写。"))
             }
             if outputMode != .qjSaisai450 {
                 if outputMode != .zeehoAE5i && !running && !waitingForNetwork {
