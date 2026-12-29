@@ -1,0 +1,27 @@
+workflows:
+  build-unsigned-ipa:
+    name: Build unsigned IPA (QJ650)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        TDS_BUNDLE_IDENTIFIER: "local.tds.carkit"
+    scripts:
+      - name: Generate Xcode project
+        script: python3 Tools/generate_project.py
+      - name: Build (Release, unsigned)
+        script: |
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+            -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build/ci
+      - name: Package IPA
+        script: |
+          APP_PATH="build/ci/Build/Products/Release-iphoneos/TDSCarKit.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../CarWithin-unsigned.ipa Payload
+          ls -lh ../CarWithin-unsigned.ipa
+    artifacts:
+      - build/CarWithin-unsigned.ipa
