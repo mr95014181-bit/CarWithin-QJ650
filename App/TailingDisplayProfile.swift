@@ -31,23 +31,23 @@ enum ZeehoCanvas: Int, CaseIterable, Sendable {
     }
 }
 
-/// 钱江赛 450 / 骁 650 的 CarPlay 源画布。仪表协商尺寸为 800×400（2:1），
+/// 钱江赛 450 / 骁 650 的 CarPlay 源画布。仪表协商尺寸为 800×480（5:3，用户实车确认；此前误用 800×400 会纵向拉伸），
 /// 三档保持同一比例：标准档与原固定画布一致，均衡/高清档提高源分辨率后
 /// 由发送端等比缩到仪表尺寸，文字边缘更干净，代价是编码与 Wi-Fi 负载更高。
 enum QjCanvas: Int, CaseIterable, Sendable {
     case standard = 0, balanced = 1, hd = 2
     var title: String {
         switch self {
-        case .standard: return CWL("标准 800×400")
-        case .balanced: return CWL("均衡 1024×512")
-        case .hd: return CWL("高清 1600×800")
+        case .standard: return CWL("标准 800×480")
+        case .balanced: return CWL("均衡 1280×768")
+        case .hd: return CWL("高清 1600×960")
         }
     }
     var size: InstrumentFrameSize {
         switch self {
-        case .standard: return InstrumentFrameSize(width: 800, height: 400)
-        case .balanced: return InstrumentFrameSize(width: 1024, height: 512)
-        case .hd: return InstrumentFrameSize(width: 1600, height: 800)
+        case .standard: return InstrumentFrameSize(width: 800, height: 480)
+        case .balanced: return InstrumentFrameSize(width: 1280, height: 768)
+        case .hd: return InstrumentFrameSize(width: 1600, height: 960)
         }
     }
 }
