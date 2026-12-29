@@ -23,5 +23,6 @@ workflows:
           cd build/ipa
           zip -qry ../CarWithin-unsigned.ipa Payload
           ls -lh ../CarWithin-unsigned.ipa
+          cp ../CarWithin-unsigned.ipa ../CarWithin-unsigned.ipa.zip
     artifacts:
-      - build/CarWithin-unsigned.ipa
+      - build/CarWithin-unsigned.ipa.zip
